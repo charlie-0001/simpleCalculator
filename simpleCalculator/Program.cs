@@ -1,75 +1,67 @@
-﻿public enum TokenType
+﻿namespace simpleCalculator
 {
-    Add, 
-    Subtract,
-    Multiply,
-    Divide,
-    Integer
-}
-
-abstract class Token
-{
-    public TokenType Type;
-    
-    public Token(TokenType type)
+    public enum TokenType
     {
-        this.Type = type;
+        Add,
+        Subtract,
+        Multiply,
+        Divide,
+        Integer
     }
-}
 
-class OperatorToken : Token
-{
-   public OperatorToken(TokenType type) : base(type)
+    class Program
     {
-    
-    }
-}
-
-class IntegerToken : Token
-{
-    public int value;
-    public IntegerToken(TokenType type, int value) : base(type)
-    {
-        this.value = value;
-    }
-}
-
-class Program
-{
-    static void Main(string[] args)
-    {
-        Console.WriteLine("Please enter a valid math expression using +, -, *, /, and numbers. \n");
-        string userInput = Console.ReadLine() ?? "";
-
-        List<Token> tokens = new List<Token>();
-
-        foreach (char character in userInput)
+        static void Main(string[] args)
         {
-            switch (character)
+            Console.WriteLine("Please enter a valid math expression using +, -, *, /, and numbers. \n");
+            string userInput = Console.ReadLine() ?? "";
+
+            List<Token> tokens = new List<Token>();
+
+            foreach (char character in userInput) // assign each character a type
             {
                 if (!char.IsDigit(character))
                 {
-                switch (character)
+                    switch (character)
+                    {
+                        case '+':
+                            tokens.Add(new OperatorToken(TokenType.Add));
+                            break;
+                        case '-':
+                            tokens.Add(new OperatorToken(TokenType.Subtract));
+                            break;
+                        case '*':
+                            tokens.Add(new OperatorToken(TokenType.Multiply));
+                            break;
+                        case '/':
+                            tokens.Add(new OperatorToken(TokenType.Divide));
+                            break;
+                        default:
+                            Console.WriteLine("Passed");
+                            break;
+                    }
+                }
+                else
                 {
-                    case '+':
-                        OperatorToken newToken = new OperatorToken(TokenType.Add);
-                        tokens.Add(newToken);
-                        break;
-                    case '-':
-                        OperatorToken newToken = new OperatorToken(TokenType.Subtract);
-                        tokens.Add(newToken);
-                        break;
-                    case '*':
-                        Console.WriteLine("a");
-                        break;
-                    case '/':
-                        Console.WriteLine("a");
-                        break;
-                    default:
-                        Console.WriteLine("Passed");
-                        break;
+                    tokens.Add(new IntegerToken(TokenType.Integer, character - '0'));
                 }
             }
+
+
+            /*
+            foreach (Token token in tokens)
+            {
+                if (token is OperatorToken t)
+                {
+                    Console.Write(t.Type);
+                }
+                if (token is IntegerToken i)
+                {
+                    Console.Write(i.value);
+                }
+            }
+            */
+
         }
     }
 }

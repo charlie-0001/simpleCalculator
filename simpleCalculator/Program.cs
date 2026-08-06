@@ -1,4 +1,6 @@
-﻿namespace simpleCalculator
+﻿using System.Linq;
+
+namespace simpleCalculator
 {
     public enum TokenType
     {
@@ -43,25 +45,37 @@
                 }
                 else
                 {
-                    tokens.Add(new IntegerToken(TokenType.Integer, character - '0'));
+                    tokens.Add(new IntegerToken(TokenType.Integer, character - '0')); // turns char into integer
                 }
             }
 
+            int current = 0;
+            int nextNumber;
+            int previousNumber;
 
-            /*
-            foreach (Token token in tokens)
+            while (true)
             {
-                if (token is OperatorToken t)
-                {
-                    Console.Write(t.Type);
+                OperatorToken? foundOperator = tokens.Find(f => f is OperatorToken) as OperatorToken;
+                if (foundOperator == null) // if there are no operations left then current value = result and break the loop
+                { 
+                    if (tokens[0] is IntegerToken t)
+                    {
+                        current = t.value;
+                    }
+                    break; 
                 }
-                if (token is IntegerToken i)
+                else
                 {
-                    Console.Write(i.value);
+                    /* make it so it finds the first instance of mult/division 
+                     * then calculates left and right numbers with that operator
+                     * then replaces all 3 numbers with that number
+                    */
                 }
-            }
-            */
 
+                // 3 + 3 * 4 / 6
+            }
+
+            Console.WriteLine($"Your answer is: {current}");
         }
     }
 }

@@ -49,33 +49,64 @@ namespace simpleCalculator
                 }
             }
 
-            int current = 0;
-            int nextNumber;
-            int previousNumber;
+            List<Token> orderedTokens = new List<Token>();
 
             while (true)
             {
                 OperatorToken? foundOperator = tokens.Find(f => f is OperatorToken) as OperatorToken;
                 if (foundOperator == null) // if there are no operations left then current value = result and break the loop
                 { 
-                    if (tokens[0] is IntegerToken t)
-                    {
-                        current = t.value;
-                    }
                     break; 
                 }
                 else
                 {
-                    /* make it so it finds the first instance of mult/division 
-                     * then calculates left and right numbers with that operator
-                     * then replaces all 3 numbers with that number
-                    */
+
+                    bool foundPriority = false;
+                    int accumulated = 0;
+                    int currentIndex;
+                    int prevIndex;
+                    int nextIndex;
+
+                    bool hasPriority = tokens.Any(u => u.Type == TokenType.Multiply || u.Type == TokenType.Divide);
+                    if (hasPriority)
+                    {
+                        foundPriority = true;
+                        currentIndex = tokens.FindIndex(p => (p.Type == TokenType.Multiply || p.Type == TokenType.Divide));
+                        prevIndex = currentIndex - 1;
+                        nextIndex = currentIndex + 1;
+
+                        if (tokens[currentIndex].Type == TokenType.Multiply)
+                        {
+                            accumulated = ((IntegerToken)tokens[prevIndex]).value * ((IntegerToken)tokens[nextIndex]).value;
+                        }
+                        if (tokens[currentIndex].Type == TokenType.Divide)
+                        {
+                            accumulated = ((IntegerToken)tokens[prevIndex]).value / ((IntegerToken)tokens[nextIndex]).value;
+                        }
+                        tokens.RemoveAt(nextIndex);
+                        tokens.RemoveAt(currentIndex);
+                        tokens.RemoveAt(prevIndex);
+                        tokens.Insert(prevIndex, new IntegerToken(TokenType.Integer, accumulated));
+                    }
+
+                    if (!foundPriority)
+                    {
+                        if (tokens[1] is OperatorToken t && t.Type == TokenType.Add)
+                        {
+                            accumulated = ((IntegerToken)tokens[0]).value + ((IntegerToken)tokens[2]).value;
+                        }
+                        if (tokens[1] is OperatorToken x && x.Type == TokenType.Subtract)
+                        {
+                            accumulated = ((IntegerToken)tokens[0]).value - ((IntegerToken)tokens[2]).value;
+                        }
+                        tokens.RemoveAt(2);
+                        tokens.RemoveAt(1);
+                        tokens.RemoveAt(0);
+                        tokens.Insert(0, new IntegerToken(TokenType.Integer, accumulated));
+                    }
                 }
-
-                // 3 + 3 * 4 / 6
             }
-
-            Console.WriteLine($"Your answer is: {current}");
+            Console.WriteLine($"{((IntegerToken)tokens[0]).value}");
         }
     }
 }
